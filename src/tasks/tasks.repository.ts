@@ -1,22 +1,18 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
-import { PG_POOL } from '../database/database.module';
-
-export type Task = {
-  id: string;
-  status: string;
-  delegatorId: string;
-};
+import { Injectable } from '@nestjs/common';
+import { Task } from '../interfaces/task';
 
 @Injectable()
 export class TasksRepository {
-  constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
+  private tasks: Task[] = [
+    { id: '1', status: 'todo', delegatorId: '1' },
+    { id: '2', status: 'done', delegatorId: '1' },
+  ];
 
-  async findById(id: string): Promise<Task | null> {
-    const res = await this.pool.query(
-      'SELECT id, status, delegator_id AS "delegatorId" FROM tasks WHERE id = $1',
-      [id],
-       );
-    return res.rows[0] ?? null;
+  findAll(): Task[] {
+    return this.tasks;
+  }
+
+  findById(id: string): Task | null {
+    return this.tasks.find((t) => t.id === id) ?? null;
   }
 }
